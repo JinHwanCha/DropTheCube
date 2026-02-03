@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportHeight="108"
+    android:viewportWidth="108">
+    <!-- Cube "T" shape in pink accent color -->
+    <path
+        android:fillColor="#ff6bcb"
+        android:pathData="M26,26h56v16H60v40H48V42H26V26z" />
+</vector>

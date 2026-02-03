@@ -9,8 +9,10 @@ import {
   signInWithGoogle,
   signOut,
   onAuthStateChange,
+  onAuthCallback,
   type AuthUser
 } from './auth'
+import { initAdMob, showRewardAdForHeart } from './admob'
 import {
   type Match,
   type NetworkGameState,
@@ -33,6 +35,55 @@ import {
   getBattleSettings,
   isInBattle,
 } from './online'
+
+// Capacitor Native Plugins
+import { Capacitor } from '@capacitor/core'
+import { App } from '@capacitor/app'
+import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar'
+import { SplashScreen } from '@capacitor/splash-screen'
+import { Keyboard } from '@capacitor/keyboard'
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
+
+// 네이티브 플랫폼 체크
+const isNative = Capacitor.isNativePlatform()
+const isAndroid = Capacitor.getPlatform() === 'android'
+
+// 햅틱 피드백 함수들
+async function hapticImpact(style: ImpactStyle = ImpactStyle.Medium) {
+  if (isNative) {
+    try {
+      await Haptics.impact({ style })
+    } catch (e) {
+      // 햅틱 실패 시 무시
+    }
+  }
+}
+
+async function hapticNotification(type: NotificationType = NotificationType.Success) {
+  if (isNative) {
+    try {
+      await Haptics.notification({ type })
+    } catch (e) {
+      // 햅틱 실패 시 무시
+    }
+  }
+}
+
+// 일반 진동 피드백 (모드 선택 시 사용)
+async function hapticVibrate() {
+  if (isNative) {
+    try {
+      await Haptics.vibrate()
+    } catch (_e) {
+      // 햅틱 실패 시 무시
+    }
+  }
+}
+
+// 모드 카드 클릭 햅틱
+function onModeCardClick() {
+  hapticVibrate()
+}
 
 type Grid = (string | 0)[][]
 type Vec2 = { x: number; y: number }
@@ -871,26 +922,41 @@ app.innerHTML = `
           <h2 id="store-modal-title">Heart Store</h2>
           <button class="modal-close" data-modal-close="store-modal" aria-label="Close">&times;</button>
         </div>
+        
+        <!-- Free Heart via Ad -->
+        <div class="modal-ad-section" id="store-ad-section">
+          <button class="modal-ad-btn" id="watch-ad-btn">
+            <div class="ad-icon">🎬</div>
+            <div class="ad-text">
+              <div class="ad-title">Watch Ad for Free Heart</div>
+              <div class="ad-desc">Get 1 free heart by watching a short video</div>
+            </div>
+            <div class="ad-reward">❤️ FREE</div>
+          </button>
+        </div>
+        
+        <div class="modal-divider"><span>or purchase</span></div>
+        
         <div class="modal-products">
           <button class="modal-product-pill" data-pack="1">
             <div class="pill-amount">❤️ 1 Heart</div>
-            <div class="pill-price">$1</div>
+            <div class="pill-price">₩1,200</div>
           </button>
           <button class="modal-product-pill" data-pack="3">
             <div class="pill-amount">❤️❤️❤️ 3 Hearts</div>
-            <div class="pill-price">$3</div>
+            <div class="pill-price">₩3,300</div>
           </button>
           <button class="modal-product-pill" data-pack="unli">
             <div class="pill-amount">⚡ 1 Hour Unlimited</div>
-            <div class="pill-price">$5</div>
+            <div class="pill-price">₩2,500</div>
           </button>
           <button class="modal-product-pill" data-pack="24h">
             <div class="pill-amount">⚡ 24 Hours Unlimited</div>
-            <div class="pill-price">$10</div>
+            <div class="pill-price">₩5,900</div>
           </button>
           <button class="modal-product-pill accent" data-pack="30d">
-            <div class="pill-amount">⚡ 30 Days Unlimited</div>
-            <div class="pill-price">$20</div>
+            <div class="pill-amount">👑 30 Days Unlimited</div>
+            <div class="pill-price">₩15,000</div>
           </button>
         </div>
       </div>
@@ -904,27 +970,42 @@ app.innerHTML = `
           <h2 id="purchase-modal-title">Out of Hearts!</h2>
           <button class="modal-close" data-modal-close="purchase-modal" aria-label="Close">&times;</button>
         </div>
-        <p class="modal-message">Purchase now to continue playing!</p>
+        <p class="modal-message">Get hearts to continue playing!</p>
+        
+        <!-- Free Heart via Ad -->
+        <div class="modal-ad-section" id="purchase-ad-section">
+          <button class="modal-ad-btn" id="purchase-watch-ad-btn">
+            <div class="ad-icon">🎬</div>
+            <div class="ad-text">
+              <div class="ad-title">Watch Ad for Free Heart</div>
+              <div class="ad-desc">Get 1 free heart by watching a short video</div>
+            </div>
+            <div class="ad-reward">❤️ FREE</div>
+          </button>
+        </div>
+        
+        <div class="modal-divider"><span>or purchase</span></div>
+        
         <div class="modal-products">
           <button class="modal-product-pill" data-pack="1">
             <div class="pill-amount">❤️ 1 Heart</div>
-            <div class="pill-price">$1</div>
+            <div class="pill-price">₩1,200</div>
           </button>
           <button class="modal-product-pill" data-pack="3">
             <div class="pill-amount">❤️❤️❤️ 3 Hearts</div>
-            <div class="pill-price">$3</div>
+            <div class="pill-price">₩3,300</div>
           </button>
           <button class="modal-product-pill" data-pack="unli">
             <div class="pill-amount">⚡ 1 Hour Unlimited</div>
-            <div class="pill-price">$5</div>
+            <div class="pill-price">₩2,500</div>
           </button>
           <button class="modal-product-pill" data-pack="24h">
             <div class="pill-amount">⚡ 24 Hours Unlimited</div>
-            <div class="pill-price">$10</div>
+            <div class="pill-price">₩5,900</div>
           </button>
           <button class="modal-product-pill accent" data-pack="30d">
-            <div class="pill-amount">⚡ 30 Days Unlimited</div>
-            <div class="pill-price">$20</div>
+            <div class="pill-amount">👑 30 Days Unlimited</div>
+            <div class="pill-price">₩15,000</div>
           </button>
         </div>
       </div>
@@ -1202,6 +1283,141 @@ let heartState: HeartState = loadHearts()
 // // 테스트: 1시간 무제한 추가
 // heartState.unlimitedUntil = Date.now() + 60 * 60 * 1000
 
+// 네이티브 앱 초기화 함수
+async function initializeNativeApp() {
+  if (!isNative) return
+
+  try {
+    // 상태바 설정
+    if (isAndroid) {
+      await StatusBar.setStyle({ style: StatusBarStyle.Dark })
+      await StatusBar.setBackgroundColor({ color: '#05060d' })
+    }
+
+    // 키보드 설정
+    Keyboard.addListener('keyboardWillShow', () => {
+      document.body.classList.add('keyboard-visible')
+    })
+    Keyboard.addListener('keyboardWillHide', () => {
+      document.body.classList.remove('keyboard-visible')
+    })
+
+    // 뒤로가기 버튼 핸들링 (Android)
+    App.addListener('backButton', ({ canGoBack }) => {
+      handleBackButton(canGoBack)
+    })
+
+    // 앱 상태 변화 리스너
+    App.addListener('appStateChange', ({ isActive }) => {
+      handleAppStateChange(isActive)
+    })
+
+    // AdMob 초기화
+    try {
+      await initAdMob()
+      console.log('AdMob initialized successfully')
+    } catch (adError) {
+      console.warn('AdMob initialization failed:', adError)
+    }
+
+    // 스플래시 스크린 숨기기 (앱 준비 완료 후)
+    setTimeout(async () => {
+      await SplashScreen.hide()
+    }, 500)
+
+  } catch (error) {
+    console.warn('Native app initialization error:', error)
+  }
+}
+
+// 뒤로가기 버튼 핸들러
+function handleBackButton(_canGoBack: boolean) {
+  // 모달이 열려있으면 모달 닫기
+  const openModals = document.querySelectorAll('.modal:not(.hidden)')
+  if (openModals.length > 0) {
+    openModals.forEach(modal => modal.classList.add('hidden'))
+    hapticImpact(ImpactStyle.Light)
+    return
+  }
+
+  // 게임 중이면 일시정지
+  if (state.screen === 'game' && state.running === 'playing') {
+    openPauseModal()
+    hapticImpact(ImpactStyle.Light)
+    return
+  }
+
+  // 게임 화면에서 메뉴로 돌아가기
+  if (state.screen === 'game') {
+    returnToMenu()
+    hapticImpact(ImpactStyle.Light)
+    return
+  }
+
+  // 메뉴 화면에서 앱 종료 확인
+  if (state.screen === 'menu') {
+    showExitConfirmModal()
+    return
+  }
+}
+
+// 앱 상태 변화 핸들러 (백그라운드/포그라운드)
+function handleAppStateChange(isActive: boolean) {
+  if (isActive) {
+    // 앱이 포그라운드로 돌아올 때
+    soundManager.init()
+    if (state.running === 'playing' && soundManager.bgmEnabled) {
+      soundManager.startBGM()
+    }
+  } else {
+    // 앱이 백그라운드로 갈 때
+    soundManager.stopBGM()
+    if (state.running === 'playing') {
+      pauseGame('Paused')
+    }
+  }
+}
+
+// 앱 종료 확인 모달 표시
+function showExitConfirmModal() {
+  const existingModal = document.getElementById('exit-confirm-modal')
+  if (existingModal) {
+    existingModal.classList.remove('hidden')
+    return
+  }
+
+  const modal = document.createElement('div')
+  modal.id = 'exit-confirm-modal'
+  modal.className = 'modal'
+  modal.innerHTML = `
+    <div class="modal-box">
+      <h2>Exit Game</h2>
+      <p>Are you sure you want to exit?</p>
+      <div class="modal-actions">
+        <button class="ghost" id="exit-cancel-btn">Cancel</button>
+        <button class="primary" id="exit-confirm-btn">Exit</button>
+      </div>
+    </div>
+  `
+  document.body.appendChild(modal)
+
+  document.getElementById('exit-cancel-btn')?.addEventListener('click', () => {
+    modal.classList.add('hidden')
+    hapticImpact(ImpactStyle.Light)
+  })
+
+  document.getElementById('exit-confirm-btn')?.addEventListener('click', () => {
+    hapticImpact(ImpactStyle.Medium)
+    App.exitApp()
+  })
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.add('hidden')
+    }
+  })
+}
+
 function initializeDOM() {
   boardCanvas = document.querySelector<HTMLCanvasElement>('#board')!
   nextCanvas = document.querySelector<HTMLCanvasElement>('#next')!
@@ -1246,6 +1462,9 @@ function initializeDOM() {
   bindRankingTabs()
   bindBattleButtons()
   updateScreenVisibility()
+
+  // 네이티브 앱 초기화
+  initializeNativeApp()
 
   // Initialize auth BEFORE ensureBillingReady
   initAuth()
@@ -1369,11 +1588,21 @@ function setupAuthListeners() {
     renderAuthUI()
     reloadHeartsOnAuthChange()
 
-    if (user && pendingRankingSubmission) {
-      void submitAuthenticatedRanking(pendingRankingSubmission)
-      pendingRankingSubmission = null
+    // 로그인 성공 시 모달 닫기
+    if (user) {
       hideModal('auth-modal')
+      
+      if (pendingRankingSubmission) {
+        void submitAuthenticatedRanking(pendingRankingSubmission)
+        pendingRankingSubmission = null
+      }
     }
+  })
+
+  // OAuth 콜백 시 모달 닫기 (네이티브 앱)
+  onAuthCallback(() => {
+    console.log('[Main] Auth callback received, hiding modal')
+    hideModal('auth-modal')
   })
 }
 
@@ -1414,6 +1643,7 @@ function hideModal(modalId: string) {
 function bindModeCards() {
   document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach((card) => {
     card.addEventListener('click', () => {
+      onModeCardClick() // 햅틱 피드백
       const mode = card.dataset.mode as ModeKey
       start(mode)
     })
@@ -2312,8 +2542,14 @@ function clearLines() {
     return
   }
 
-  // Play line clear sound
+  // Play line clear sound and haptic
   soundManager.playClear(filled.length)
+  // 클리어한 라인 수에 따라 햅틱 강도 조절
+  if (filled.length >= 4) {
+    hapticNotification(NotificationType.Success) // 테트리스 달성 시 성공 햅틱
+  } else {
+    hapticImpact(ImpactStyle.Medium)
+  }
 
   // Set clearing animation
   state.clearingLines = filled.slice()
@@ -2398,6 +2634,7 @@ function hardDrop() {
   }
   state.score += steps * HARD_DROP_BONUS
   soundManager.playDrop()
+  hapticImpact(ImpactStyle.Heavy) // 하드드롭 시 강한 햅틱 피드백
   lockPiece()
 }
 
@@ -2412,6 +2649,7 @@ function gameOver() {
   state.running = 'gameover'
   soundManager.stopBGM()
   soundManager.playGameOver()
+  hapticNotification(NotificationType.Error) // 게임오버 시 에러 햅틱
 
   // Battle mode: notify opponent and end battle
   if (isBattleMode && isInBattle()) {
@@ -2947,6 +3185,10 @@ function bindEventListeners() {
       sfxBtn.title = 'SFX Off'
     }
   }
+
+  // Watch Ad buttons for free hearts
+  document.querySelector<HTMLButtonElement>('#watch-ad-btn')?.addEventListener('click', handleWatchAdForHeart)
+  document.querySelector<HTMLButtonElement>('#purchase-watch-ad-btn')?.addEventListener('click', handleWatchAdForHeart)
 }
 
 function bindPad(id: string) {
@@ -3016,6 +3258,72 @@ function resumeGame() {
 }
 
 // Purchase modal - after purchase, try to start the game again
+// Handle watching ad for free heart
+async function handleWatchAdForHeart() {
+  const watchAdBtns = document.querySelectorAll<HTMLButtonElement>('#watch-ad-btn, #purchase-watch-ad-btn')
+  
+  // Disable buttons while loading ad
+  watchAdBtns.forEach(btn => {
+    btn.disabled = true
+    btn.textContent = '⏳ 광고 로딩...'
+  })
+
+  try {
+    // Show rewarded ad and wait for completion
+    const rewarded = await showRewardAdForHeart()
+    
+    if (rewarded) {
+      // Grant 1 heart
+      heartState.hearts = Math.min(HEART_MAX, heartState.hearts + 1)
+      saveHearts()
+      renderHearts()
+      renderRecharge()
+      
+      // Show success feedback
+      hapticNotification(NotificationType.Success)
+      
+      // Update button text temporarily
+      watchAdBtns.forEach(btn => {
+        btn.textContent = '✅ 하트 획득!'
+      })
+      
+      // Close modals after short delay
+      setTimeout(() => {
+        hideModal('store-modal')
+        hideModal('purchase-modal')
+        if (state.running === 'paused') resumeGame()
+        if (purchaseModalMode && state.screen === 'menu') {
+          start(purchaseModalMode)
+        }
+      }, 1000)
+    } else {
+      // Ad was not completed or failed
+      hapticNotification(NotificationType.Error)
+      watchAdBtns.forEach(btn => {
+        btn.textContent = '❌ 광고 시청 실패'
+      })
+      setTimeout(() => {
+        watchAdBtns.forEach(btn => {
+          btn.disabled = false
+          btn.textContent = '📺 광고 보고 무료 하트 받기'
+        })
+      }, 2000)
+    }
+  } catch (error) {
+    console.error('Ad error:', error)
+    hapticNotification(NotificationType.Error)
+    watchAdBtns.forEach(btn => {
+      btn.disabled = false
+      btn.textContent = '📺 광고 보고 무료 하트 받기'
+    })
+    
+    // Show error message for web users
+    if (!isNative) {
+      alert('광고는 앱에서만 사용 가능합니다.')
+    }
+  }
+}
+
 function handleStorePurchase(pack: string) {
   const productId = PRODUCT_MAP[pack]
   if (!productId) return

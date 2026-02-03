@@ -1119,6 +1119,108 @@ body {
   border-color: var(--accent-2);
 }
 
+/* ---------- Modal Ad Section ---------- */
+
+.modal-divider {
+  display: flex;
+  align-items: center;
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.modal-divider::before,
+.modal-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.modal-divider::before {
+  margin-right: 12px;
+}
+
+.modal-divider::after {
+  margin-left: 12px;
+}
+
+.modal-ad-section {
+  margin-top: 8px;
+}
+
+.modal-ad-btn {
+  width: 100%;
+  padding: 16px 16px;
+  background: linear-gradient(135deg, rgba(77, 225, 255, 0.15), rgba(77, 225, 255, 0.05));
+  border: 2px solid var(--accent-2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.modal-ad-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(77, 225, 255, 0.25), rgba(77, 225, 255, 0.15));
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(77, 225, 255, 0.2);
+}
+
+.modal-ad-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.modal-ad-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  border-color: var(--border);
+  background: var(--panel-2);
+}
+
+.modal-ad-btn .ad-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.modal-ad-btn .ad-text {
+  flex: 1;
+  text-align: left;
+}
+
+.modal-ad-btn .ad-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.modal-ad-btn .ad-desc {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.modal-ad-btn .ad-reward {
+  font-size: 16px;
+  font-weight: 700;
+  color: #4de1ff;
+  background: rgba(77, 225, 255, 0.15);
+  padding: 6px 12px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
 /* ---------- Game Animations ---------- */
 
 @keyframes lineClear {
@@ -2263,4 +2365,124 @@ body {
   .footer-copyright {
     font-size: 10px;
   }
+}
+
+/* ========== Capacitor Native App Styles ========== */
+
+/* Safe area for notched devices (iPhone X, Android with notch) */
+html {
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+
+/* Apply safe area padding */
+body {
+  padding-top: var(--sat);
+  padding-right: var(--sar);
+  padding-bottom: var(--sab);
+  padding-left: var(--sal);
+}
+
+/* Keyboard visible state */
+body.keyboard-visible {
+  height: auto;
+  overflow: auto;
+}
+
+body.keyboard-visible .shell {
+  height: auto;
+  min-height: 100vh;
+}
+
+/* Prevent rubber-banding on iOS */
+html, body {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Disable text selection for game elements (better touch experience) */
+.board-panel,
+.mode-card,
+.controls,
+button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Better touch targets for mobile */
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .mode-card {
+    min-height: 80px;
+  }
+
+  .controls button {
+    min-height: 56px;
+    min-width: 56px;
+  }
+
+  .ranking-tabs button {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+}
+
+/* Fullscreen mode support */
+html:fullscreen,
+html:-webkit-full-screen {
+  background: var(--bg);
+}
+
+html:fullscreen body,
+html:-webkit-full-screen body {
+  padding-top: 0;
+}
+
+/* Android status bar overlay fix */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .shell {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+}
+
+/* Native app loading splash override */
+.loading {
+  padding-top: var(--sat);
+}
+
+/* Exit confirmation modal */
+#exit-confirm-modal .modal-box {
+  max-width: 320px;
+  text-align: center;
+}
+
+#exit-confirm-modal .modal-box h2 {
+  margin-bottom: 12px;
+}
+
+#exit-confirm-modal .modal-box p {
+  margin-bottom: 20px;
+  color: var(--muted);
+}
+
+#exit-confirm-modal .modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+#exit-confirm-modal .modal-actions button {
+  flex: 1;
+  max-width: 120px;
 }
