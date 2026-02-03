@@ -4,8 +4,87 @@
     android:height="108dp"
     android:viewportHeight="108"
     android:viewportWidth="108">
-    <!-- Cube "T" shape in pink accent color -->
+    
+    <!-- 떨어지는 큐브 (3D) - 윗면 -->
     <path
-        android:fillColor="#ff6bcb"
-        android:pathData="M26,26h56v16H60v40H48V42H26V26z" />
+        android:fillColor="#7EEEFF"
+        android:pathData="M54,18 L68,27 L54,36 L40,27 Z"/>
+    <!-- 왼쪽면 -->
+    <path
+        android:fillColor="#4DE1FF"
+        android:pathData="M40,27 L54,36 L54,50 L40,41 Z"/>
+    <!-- 오른쪽면 -->
+    <path
+        android:fillColor="#00A8CC"
+        android:pathData="M68,27 L68,41 L54,50 L54,36 Z"/>
+    
+    <!-- 모션 라인 (떨어지는 효과) -->
+    <path
+        android:strokeColor="#4DE1FF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M47,8 L47,15"/>
+    <path
+        android:strokeColor="#4DE1FF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M54,5 L54,13"/>
+    <path
+        android:strokeColor="#4DE1FF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M61,8 L61,15"/>
+    
+    <!-- 바닥 블록들 - 첫 번째 줄 -->
+    <path
+        android:fillColor="#FF6BCB"
+        android:pathData="M22,74 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#FF6BCB"
+        android:pathData="M36,74 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#FFD93D"
+        android:pathData="M50,74 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#6BFF6B"
+        android:pathData="M64,74 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#6BFF6B"
+        android:pathData="M78,74 h8 v14 h-8 z"/>
+    
+    <!-- 바닥 블록들 - 두 번째 줄 -->
+    <path
+        android:fillColor="#FF9F43"
+        android:pathData="M22,60 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#A855F7"
+        android:pathData="M50,60 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#A855F7"
+        android:pathData="M64,60 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#4DE1FF"
+        android:pathData="M78,60 h8 v14 h-8 z"/>
+    
+    <!-- 바닥 블록들 - 세 번째 줄 -->
+    <path
+        android:fillColor="#FFD93D"
+        android:pathData="M36,46 h14 v14 h-14 z"/>
+    <path
+        android:fillColor="#FF6BCB"
+        android:pathData="M64,46 h14 v14 h-14 z"/>
+    
+    <!-- 하이라이트 (광택) -->
+    <path
+        android:fillColor="#40FFFFFF"
+        android:pathData="M24,76 h10 v3 h-10 z"/>
+    <path
+        android:fillColor="#40FFFFFF"
+        android:pathData="M52,76 h10 v3 h-10 z"/>
+    <path
+        android:fillColor="#40FFFFFF"
+        android:pathData="M66,62 h10 v3 h-10 z"/>
+    <path
+        android:fillColor="#40FFFFFF"
+        android:pathData="M43,21 h8 v2 h-8 z"/>
 </vector>
