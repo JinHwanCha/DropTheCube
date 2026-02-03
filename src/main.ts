@@ -1558,14 +1558,20 @@ function renderAuthUI() {
       <button class="auth-btn" id="login-btn">Login</button>
     `
 
-    document.querySelector('#login-btn')?.addEventListener('click', () => showModal('auth-modal'))
+    document.querySelector('#login-btn')?.addEventListener('click', () => {
+      if (state.running === 'playing') pauseGame()
+      showModal('auth-modal')
+    })
 
     // Show login button on menu screen for guests
     if (menuAuthContainer) {
       menuAuthContainer.innerHTML = `
         <button class="menu-login-btn" id="menu-login-btn">🔐 Login</button>
       `
-      document.querySelector('#menu-login-btn')?.addEventListener('click', () => showModal('auth-modal'))
+      document.querySelector('#menu-login-btn')?.addEventListener('click', () => {
+        if (state.running === 'playing') pauseGame()
+        showModal('auth-modal')
+      })
     }
   }
 }
@@ -3068,7 +3074,7 @@ function bindEventListeners() {
     btn.addEventListener('click', () => {
       const modalId = btn.dataset.modalClose!
       hideModal(modalId)
-      if (modalId === 'pause-modal' || modalId === 'store-modal') {
+      if (modalId === 'pause-modal' || modalId === 'store-modal' || modalId === 'auth-modal') {
         resumeGame()
       }
     })
@@ -3145,6 +3151,7 @@ function bindEventListeners() {
   document.querySelector('#auth-guest-btn')?.addEventListener('click', () => {
     hideModal('auth-modal')
     pendingRankingSubmission = null
+    resumeGame()
   })
 
   themeBtn.addEventListener('click', cycleTheme)
